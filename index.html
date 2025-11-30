@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Premium Plans - Login</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* --- ORIGINAL DESIGN STYLES (UNCHANGED) --- */
+    :root { --primary:#22c55e; --gold:#facc15; --glass-bg:rgba(17,25,40,0.75); --text-main:#ffffff; --text-muted:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Poppins',sans-serif; -webkit-tap-highlight-color:transparent; }
+    body { background:#000; min-height:100vh; display:flex; justify-content:center; align-items:flex-start; padding:20px 15px; color:var(--text-main); }
+    canvas#retroNeonBg { position:fixed; inset:0; width:100%; height:100%; z-index:-1; }
+    .container { width:100%; max-width:1000px; display:flex; flex-direction:column; align-items:center; animation:fadeIn 0.8s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+
+    .header-box { text-align:center; margin-bottom:30px; }
+    .title { font-size:28px; font-weight:800; text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; text-shadow:0 0 10px rgba(255,255,255,0.3); }
+    .subtitle { font-size:14px; color:var(--text-muted); }
+
+    .plans-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px; width:100%; }
+    .plan-card { background:var(--glass-bg); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,0.1); border-radius:24px; padding:30px 20px; display:flex; flex-direction:column; align-items:center; position:relative; transition:0.3s; overflow:hidden; }
+    .plan-card:hover { transform:translateY(-10px); box-shadow:0 20px 40px -10px rgba(0,0,0,0.5); }
+    
+    .plan-card.plan-1 { border-top:4px solid var(--text-muted); }
+    .plan-card.plan-2 { border-top:4px solid var(--primary); box-shadow:0 0 20px rgba(34,197,94,0.15); }
+    .plan-card.plan-3 { border-top:4px solid var(--gold); }
+    
+    .badge { position:absolute; top:15px; right:15px; background:linear-gradient(135deg, #22c55e, #15803d); color:#fff; font-size:10px; font-weight:800; padding:4px 10px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; box-shadow:0 5px 15px rgba(34,197,94,0.4); }
+    
+    .plan-name { font-size:18px; font-weight:600; color:var(--text-muted); margin-bottom:5px; text-transform:uppercase; }
+    .price-container { display:flex; flex-direction:column; align-items:center; margin-bottom:5px; }
+    .old-price-row { display:flex; align-items:center; gap:8px; font-size:14px; margin-bottom:-5px; }
+    .old-price { text-decoration:line-through; color:#ef4444; opacity:0.8; }
+    .discount-tag { background:rgba(34,197,94,0.2); color:#22c55e; font-size:10px; font-weight:800; padding:2px 6px; border-radius:4px; border:1px solid rgba(34,197,94,0.3); }
+    .plan-price { font-size:36px; font-weight:800; color:#fff; }
+    .plan-duration { font-size:13px; color:rgba(255,255,255,0.6); margin-bottom:25px; background:rgba(255,255,255,0.1); padding:4px 12px; border-radius:20px; }
+    
+    .features-list { list-style:none; margin-bottom:30px; width:100%; padding:0 10px; }
+    .features-list li { font-size:14px; color:#e2e8f0; margin-bottom:12px; display:flex; align-items:flex-start; gap:8px; text-align:left; line-height:1.4; }
+    .features-list li span { color:var(--primary); font-size:16px; margin-top:1px; flex-shrink:0; }
+
+    .buy-btn { width:100%; border:none; border-radius:14px; padding:14px; font-size:14px; font-weight:700; cursor:pointer; text-transform:uppercase; letter-spacing:1px; transition:0.3s; color:#fff; display:block; text-align:center; margin-top:auto; }
+    .btn-1 { background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); }
+    .btn-2 { background:linear-gradient(135deg, #22c55e, #16a34a); box-shadow:0 10px 20px rgba(34,197,94,0.3); }
+    .btn-3 { background:linear-gradient(135deg, #eab308, #ca8a04); color:#000; box-shadow:0 10px 20px rgba(234,179,8,0.3); }
+
+    /* New RUNNING Button Style */
+    .btn-running {
+        background: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+        border: 1px solid #22c55e;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    /* Payment Overlay */
+    #paymentPage { position:fixed; inset:0; background:#000; z-index:1000; display:none; flex-direction:column; align-items:center; justify-content:flex-start; padding:20px; overflow-y:auto; animation:slideUp 0.4s ease; }
+    @keyframes slideUp { from{transform:translateY(100%);} to{transform:translateY(0);} }
+    .pay-card { background:var(--glass-bg); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.1); width:100%; max-width:400px; padding:30px 25px; border-radius:24px; text-align:center; margin-top:20px; }
+    .pay-title { font-size:22px; font-weight:800; margin-bottom:5px; color:#fff; }
+    .pay-sub { font-size:13px; color:var(--text-muted); margin-bottom:20px; }
+    .qr-box { background:#fff; padding:15px; border-radius:15px; margin:0 auto 20px; width:200px; height:200px; display:flex; align-items:center; justify-content:center; }
+    .qr-box img { width:100%; height:100%; object-fit:contain; }
+    .amount-display { font-size:24px; font-weight:800; color:var(--primary); margin-bottom:20px; }
+    .input-group { text-align:left; margin-bottom:20px; }
+    .input-label { font-size:12px; color:var(--text-muted); margin-left:5px; margin-bottom:5px; display:block; }
+    .utr-input { width:100%; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.2); padding:14px; border-radius:12px; color:#fff; font-size:16px; outline:none; letter-spacing:1px; }
+    .utr-input:focus { border-color:var(--primary); }
+    .req-btn { width:100%; padding:15px; border-radius:12px; border:none; font-weight:800; font-size:14px; text-transform:uppercase; cursor:pointer; background:linear-gradient(135deg, #2563eb, #1d4ed8); color:#fff; box-shadow:0 10px 20px rgba(37, 99, 235, 0.3); transition:0.3s; display:flex; align-items:center; justify-content:center; gap:10px; }
+    .req-btn:active { transform:scale(0.98); }
+    .close-pay { margin-top:15px; background:transparent; border:none; color:#888; font-size:13px; cursor:pointer; text-decoration:underline; }
+    
+    /* Verify & Popup */
+    #verifyOverlay { position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:2000; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+    .spinner { width:50px; height:50px; border:4px solid rgba(255,255,255,0.1); border-top:4px solid var(--primary); border-radius:50%; animation:spin 1s linear infinite; margin-bottom:20px; }
+    @keyframes spin { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
+    .verify-text { font-size:16px; color:#fff; font-weight:600; letter-spacing:1px; }
+    
+    #finalPopup { position:fixed; top:50%; left:50%; transform:translate(-50%, -50%) scale(0.9); background:#111; border:1px solid #333; padding:25px; border-radius:20px; width:90%; max-width:350px; text-align:center; box-shadow:0 0 50px rgba(34,197,94,0.3); z-index:3000; display:none; opacity:0; transition:0.3s; }
+    .popup-icon { font-size:40px; margin-bottom:15px; }
+    .popup-msg { font-size:14px; color:#ccc; line-height:1.6; margin-bottom:15px; }
+    .timer-line { width:100%; height:4px; background:#333; border-radius:2px; overflow:hidden; }
+    .timer-fill { height:100%; background:var(--primary); width:100%; transition:width 1s linear; }
+
+    /* Login/Auth View Animation & Style */
+    #authContainer { position:fixed; inset:0; z-index:500; display:flex; justify-content:center; align-items:center; padding:20px; width:100%; }
+    
+    .auth-card { 
+      background:var(--glass-bg); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.1); 
+      padding:40px 30px; border-radius:24px; width:100%; max-width:400px; text-align:center; 
+      box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); 
+      animation: authPop 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes authPop { 0% { opacity: 0; transform: translateY(40px) scale(0.95); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .input-group { opacity:0; animation: fadeSlideUp 0.5s ease forwards; }
+    .input-group:nth-child(1) { animation-delay: 0.1s; } 
+    .input-group:nth-child(2) { animation-delay: 0.2s; } 
+    .input-group:nth-child(3) { animation-delay: 0.3s; } 
+    .input-group:nth-child(4) { animation-delay: 0.4s; }
+    @keyframes fadeSlideUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+    .auth-title { font-size:24px; font-weight:800; margin-bottom:10px; color:#fff; text-transform:uppercase; }
+    .auth-switch { margin-top:20px; font-size:13px; color:#888; cursor:pointer; text-decoration:underline; }
+    
+    .btn-spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top: 2px solid #fff; border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
+    .req-btn.loading .btn-spinner { display: block; }
+    .req-btn.loading { opacity: 0.7; pointer-events: none; }
+
+    /* User Top Bar */
+    .user-bar { width:100%; max-width:1000px; display:none; justify-content:space-between; align-items:center; margin-bottom:20px; background:rgba(255,255,255,0.05); padding:10px 20px; border-radius:15px; border:1px solid rgba(255,255,255,0.1); }
+    .user-id-badge { font-size:14px; font-weight:700; color:var(--primary); text-transform:uppercase; }
+    .logout-btn { background:transparent; border:1px solid #ef4444; color:#ef4444; padding:5px 12px; border-radius:8px; font-size:12px; cursor:pointer; font-weight:600; }
+
+    /* MailBox */
+    .mailbox-icon { position:fixed; bottom:30px; right:30px; width:60px; height:60px; background:linear-gradient(135deg, #facc15, #ca8a04); border-radius:50%; display:none; align-items:center; justify-content:center; font-size:24px; cursor:pointer; box-shadow:0 10px 25px rgba(250, 204, 21, 0.4); z-index:800; transition:0.3s; color:#000; }
+    .mailbox-icon:active { transform:scale(0.9); }
+    .mail-modal { position:fixed; bottom:100px; right:30px; width:300px; background:#111; border:1px solid rgba(255,255,255,0.2); border-radius:16px; padding:20px; display:none; box-shadow:0 20px 50px rgba(0,0,0,0.8); z-index:801; animation:popIn 0.3s ease; }
+    @keyframes popIn { from{opacity:0; transform:scale(0.8);} to{opacity:1; transform:scale(1);} }
+    .mail-title { font-size:14px; color:#888; margin-bottom:10px; font-weight:600; text-transform:uppercase; }
+    .mail-code-box { background:rgba(255,255,255,0.1); padding:15px; border-radius:10px; text-align:center; font-size:24px; font-weight:800; color:#fff; letter-spacing:2px; margin-bottom:10px; border:1px dashed rgba(255,255,255,0.3); }
+    .copy-btn { width:100%; background:var(--primary); border:none; padding:10px; border-radius:8px; color:#fff; font-weight:700; cursor:pointer; font-size:12px; text-transform:uppercase; }
+
+  </style>
+</head>
+<body>
+  <canvas id="retroNeonBg"></canvas>
+
+  <div id="authContainer">
+    <div id="loginForm" class="auth-card">
+      <div class="auth-title">Welcome Back</div>
+      <div class="subtitle" style="margin-bottom:25px;">Login to access premium plans</div>
+      <div class="input-group">
+        <label class="input-label">USERNAME</label>
+        <input id="loginUser" class="utr-input" placeholder="USERNAME" style="text-align:left; text-transform:uppercase;">
+      </div>
+      <div class="input-group">
+        <label class="input-label">PASSWORD</label>
+        <input type="password" id="loginPass" class="utr-input" placeholder="Password" style="text-align:left;">
+      </div>
+      <button id="loginBtn" onclick="handleLogin()" class="req-btn">
+        <span class="btn-spinner"></span> <span class="btn-text">LOGIN</span>
+      </button>
+      <div class="auth-switch" onclick="toggleAuth('signup')">New User? Create Account</div>
+    </div>
+
+    <div id="signupForm" class="auth-card" style="display:none;">
+      <div class="auth-title">Create Account</div>
+      <div class="subtitle" style="margin-bottom:25px;">Join us for premium predictions</div>
+      <div class="input-group">
+        <label class="input-label">USERNAME (BIG LETTERS)</label>
+        <input id="signUser" class="utr-input" placeholder="USERNAME" style="text-align:left; text-transform:uppercase;">
+      </div>
+      <div class="input-group">
+        <label class="input-label">PASSWORD (MIN 8 CHARS)</label>
+        <input type="password" id="signPass" class="utr-input" placeholder="Password" style="text-align:left;">
+      </div>
+      <div class="input-group">
+        <label class="input-label">CONFIRM PASSWORD</label>
+        <input type="password" id="signPassConfirm" class="utr-input" placeholder="Confirm Password" style="text-align:left;">
+      </div>
+      <button id="signupBtn" onclick="handleSignup()" class="req-btn">
+        <span class="btn-spinner"></span> <span class="btn-text">CREATE ACCOUNT</span>
+      </button>
+      <div class="auth-switch" onclick="toggleAuth('login')">Already have an account? Login</div>
+    </div>
+  </div>
+
+  <div class="container" id="mainContainer" style="display:none;">
+    <div class="user-bar" id="userBar">
+      <span class="user-id-badge" id="displayUserId">ID: LOADING...</span>
+      <button onclick="handleLogout()" class="logout-btn">LOGOUT</button>
+    </div>
+    <div class="header-box">
+      <div class="title">Choose Your Access</div>
+      <div class="subtitle">Unlock premium predictions with high accuracy keys</div>
+    </div>
+    <div class="plans-grid" id="plansContainer">
+      <div style="color:#888; text-align:center; grid-column: 1/-1; padding: 20px;"><span style="font-size:20px;">⚡</span> Loading Plans...</div>
+    </div>
+  </div>
+
+  <div id="mailboxIcon" class="mailbox-icon" onclick="toggleMail()">📩</div>
+  <div id="mailModal" class="mail-modal">
+    <div class="mail-title">Admin Message / Code</div>
+    <div id="mailContent" class="mail-code-box">NO CODE</div>
+    <button onclick="copyCode()" id="copyBtn" class="copy-btn">COPY CODE</button>
+  </div>
+
+  <div id="paymentPage">
+    <div class="pay-card">
+      <div class="pay-title">Complete Payment</div>
+      <div class="pay-sub">Scan QR • Pay Amount • Enter UTR</div>
+      <div class="qr-box"><img id="qrImage" src="" alt="QR Code"></div>
+      <div class="amount-display" id="payAmount">₹0</div>
+      <div class="input-group">
+        <label class="input-label">ENTER 12-DIGIT UTR / REF NO.</label>
+        <input type="tel" id="utrInput" class="utr-input" placeholder="XXXXXXXXXXXX" maxlength="12" style="text-align:center;">
+      </div>
+      <button id="requestBtn" class="req-btn">REQUEST SEND</button>
+      <button id="closePayBtn" class="close-pay">Cancel Payment</button>
+    </div>
+  </div>
+
+  <div id="verifyOverlay"><div class="spinner"></div><div class="verify-text">VERIFYING PAYMENT...</div></div>
+
+  <div id="finalPopup">
+    <div class="popup-icon">⏳</div>
+    <div class="popup-msg" id="popupMsg">
+      Your payment is under verification.<br>
+      Please wait up to <strong>30 minutes</strong>.<br>
+      <div style="font-size:16px; color:#fff; font-weight:800; margin-top:10px;" id="timerText">29:59 remaining</div>
+    </div>
+    <div class="timer-line"><div class="timer-fill" id="timerFill"></div></div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC1yO-a5KWURQebXiA2l7AzW3q9OJWtNGc",
+      authDomain: "dddd-25fc8.firebaseapp.com",
+      databaseURL: "https://dddd-25fc8-default-rtdb.firebaseio.com",
+      projectId: "dddd-25fc8",
+      storageBucket: "dddd-25fc8.firebasestorage.app",
+      messagingSenderId: "37583191429",
+      appId: "1:37583191429:web:9d47bc853b7e505866d8ec",
+      measurementId: "G-X6BF56G8H5"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    
+    // UI Elements
+    const authContainer = document.getElementById("authContainer");
+    const mainContainer = document.getElementById("mainContainer");
+    const userBar = document.getElementById("userBar");
+    const mailboxIcon = document.getElementById("mailboxIcon");
+    const displayUserId = document.getElementById("displayUserId");
+    const mailContent = document.getElementById("mailContent");
+    const finalPopup = document.getElementById("finalPopup");
+    const timerFill = document.getElementById("timerFill");
+    const timerText = document.getElementById("timerText");
+
+    let currentUserData = null;
+    let currentUserKey = null;
+    let countdownInterval = null;
+
+    // --- BUTTON LOADING HELPER ---
+    function setBtnLoading(btnId, isLoading, defaultText) {
+      const btn = document.getElementById(btnId);
+      const txt = btn.querySelector('.btn-text');
+      const spinner = btn.querySelector('.btn-spinner');
+      if(isLoading) { 
+        btn.classList.add('loading'); 
+        txt.innerText = "PROCESSING..."; 
+        if(spinner) spinner.style.display = "block";
+      } else { 
+        btn.classList.remove('loading'); 
+        txt.innerText = defaultText; 
+        if(spinner) spinner.style.display = "none";
+      }
+    }
+
+    // --- AUTH LOGIC ---
+    const storedUser = localStorage.getItem("premiumUserKey");
+    if(storedUser) { loginWithKey(storedUser); }
+
+    function toggleAuth(view) {
+        const loginForm = document.getElementById("loginForm");
+        const signupForm = document.getElementById("signupForm");
+        loginForm.style.display = view === 'login' ? 'block' : 'none';
+        signupForm.style.display = view === 'signup' ? 'block' : 'none';
+        const activeForm = view === 'login' ? loginForm : signupForm;
+        activeForm.style.animation = 'none';
+        activeForm.offsetHeight; 
+        activeForm.style.animation = 'authPop 0.6s cubic-bezier(0.22, 1, 0.36, 1)';
+    }
+
+    function handleSignup() {
+        const user = document.getElementById("signUser").value.toUpperCase().trim();
+        const pass = document.getElementById("signPass").value.trim();
+        const confirm = document.getElementById("signPassConfirm").value.trim();
+
+        if(!user || pass.length < 8) { alert("Username required & Password must be 8 chars!"); return; }
+        if(pass !== confirm) { alert("Passwords do not match!"); return; }
+
+        setBtnLoading('signupBtn', true, 'CREATE ACCOUNT');
+        const randomId = "ID " + Math.floor(100000 + Math.random() * 900000);
+        const newUser = { username: user, password: pass, userId: randomId, mailCode: "NO CODE", createdAt: new Date().toISOString() };
+        
+        db.ref("users").push(newUser)
+        .then(() => {
+            setBtnLoading('signupBtn', false, 'CREATE ACCOUNT');
+            alert("Account Created! Please Login.");
+            toggleAuth('login');
+        })
+        .catch((error) => {
+            setBtnLoading('signupBtn', false, 'CREATE ACCOUNT');
+            alert("Signup Error: " + error.message);
+        });
+    }
+
+    function handleLogin() {
+        const user = document.getElementById("loginUser").value.toUpperCase().trim();
+        const pass = document.getElementById("loginPass").value.trim();
+        if(!user || !pass) { alert("Please fill all fields"); return; }
+        
+        setBtnLoading('loginBtn', true, 'LOGIN');
+        db.ref("users").orderByChild("username").equalTo(user).once("value")
+        .then((snap) => {
+            if(snap.exists()) {
+                let found = false;
+                snap.forEach(child => {
+                    const data = child.val();
+                    if(data.password === pass) { found = true; loginWithKey(child.key); }
+                });
+                if(!found) { alert("Incorrect Password"); setBtnLoading('loginBtn', false, 'LOGIN'); }
+            } else { alert("User not found"); setBtnLoading('loginBtn', false, 'LOGIN'); }
+        })
+        .catch((error) => {
+            setBtnLoading('loginBtn', false, 'LOGIN');
+            alert("Login Error: " + error.message + "\nCheck Firebase Rules!");
+        });
+    }
+
+    function loginWithKey(key) {
+        currentUserKey = key;
+        localStorage.setItem("premiumUserKey", key);
+        db.ref("users/" + key).on("value", (snap) => {
+            currentUserData = snap.val();
+            if(!currentUserData) { handleLogout(); return; }
+            authContainer.style.display = "none";
+            mainContainer.style.display = "flex";
+            userBar.style.display = "flex";
+            mailboxIcon.style.display = "flex";
+            displayUserId.innerText = currentUserData.userId;
+            mailContent.innerText = currentUserData.mailCode || "NO CODE";
+            
+            // Reload Plans to check for Active Plan
+            db.ref("settings/plans").once("value", (pSnap) => {
+                renderPlans(pSnap.val() ? Object.values(pSnap.val()) : []);
+            });
+        });
+    }
+
+    function handleLogout() { localStorage.removeItem("premiumUserKey"); location.reload(); }
+
+    // --- MAILBOX ---
+    let isMailOpen = false;
+    window.toggleMail = function() {
+        const modal = document.getElementById("mailModal");
+        isMailOpen = !isMailOpen;
+        modal.style.display = isMailOpen ? "block" : "none";
+    }
+    window.copyCode = function() {
+        navigator.clipboard.writeText(mailContent.innerText);
+        const btn = document.getElementById("copyBtn");
+        btn.innerText = "COPIED!"; btn.style.background = "#22c55e";
+        setTimeout(() => { btn.innerText = "COPY CODE"; btn.style.background = "var(--primary)"; }, 2000);
+    }
+
+    // --- PAYMENT & TIMER LOGIC ---
+    const container = document.getElementById("plansContainer");
+    const payPage = document.getElementById("paymentPage");
+    const qrImg = document.getElementById("qrImage");
+    const payAmountTxt = document.getElementById("payAmount");
+    const utrInput = document.getElementById("utrInput");
+    const reqBtn = document.getElementById("requestBtn");
+    const verifyOverlay = document.getElementById("verifyOverlay");
+    let adminUpi = "example@upi"; let currentPlan = {};
+
+    db.ref("settings/config/upiId").on("value", (snap) => { if(snap.val()) adminUpi = snap.val(); });
+    db.ref("settings/plans").on("value", (snapshot) => { renderPlans(snapshot.val() ? Object.values(snapshot.val()) : []); });
+
+    function getDiscount(current, old) {
+      if(!current || !old) return 0;
+      const c = parseFloat(current.replace(/[^0-9.]/g, '')); const o = parseFloat(old.replace(/[^0-9.]/g, ''));
+      if(isNaN(c) || isNaN(o) || o <= c) return 0;
+      return Math.round(((o - c) / o) * 100);
+    }
+
+    function renderPlans(plans) {
+      container.innerHTML = plans.map((plan, index) => {
+        let cardClass = "plan-1"; let btnClass = "btn-1"; let badgeHtml = "";
+        let btnText = "GET ACCESS"; let btnAction = `checkAndOpenPayment('${encodeURIComponent(JSON.stringify(plan))}')`;
+        let isDisabled = "";
+        
+        if (index === 1) { cardClass = "plan-2"; btnClass = "btn-2"; badgeHtml = `<div class="badge">Most Popular</div>`; }
+        else if (index === 2) { cardClass = "plan-3"; btnClass = "btn-3"; badgeHtml = `<div class="badge" style="background:#eab308; color:#000;">BEST VALUE</div>`; }
+        
+        // CHECK IF PLAN IS RUNNING (ACTIVE)
+        if(currentUserData && currentUserData.activePlan === plan.name) {
+            btnText = "RUNNING 🟢";
+            btnAction = ""; // No Action
+            btnClass = "btn-running"; // Disabled Style
+            isDisabled = "disabled";
+        }
+
+        const discount = getDiscount(plan.price, plan.oldPrice);
+        let priceHtml = discount > 0 ? `<div class="old-price-row"><span class="old-price">${plan.oldPrice}</span><span class="discount-tag">SAVE ${discount}%</span></div><div class="plan-price">${plan.price}</div>` : `<div class="plan-price">${plan.price}</div>`;
+        const featureList = (plan.features || "").split(/,|\n/).map(f => f.trim()).filter(f => f.length > 0).map(f => `<li><span>✔</span> ${f}</li>`).join('');
+        
+        return `
+          <div class="plan-card ${cardClass}">
+            ${badgeHtml}
+            <div class="plan-name">${plan.name}</div>
+            <div class="price-container">${priceHtml}</div>
+            <div class="plan-duration">${plan.duration}</div>
+            <ul class="features-list">${featureList}</ul>
+            <button onclick="${btnAction}" class="buy-btn ${btnClass}" ${isDisabled}>${btnText}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- CHECK LOCK STATUS ---
+    window.checkAndOpenPayment = function(planStr) {
+      const lastPayment = localStorage.getItem("lastPaymentTime");
+      if(lastPayment) {
+        const elapsed = Date.now() - parseInt(lastPayment);
+        const cooldown = 30 * 60 * 1000; // 30 Minutes
+        if(elapsed < cooldown) {
+          startCountdown(parseInt(lastPayment) + cooldown);
+          finalPopup.style.display = "block";
+          finalPopup.style.opacity = "1";
+          return;
+        } else {
+          localStorage.removeItem("lastPaymentTime");
+        }
+      }
+      openPaymentPage(planStr);
+    }
+
+    window.openPaymentPage = function(planStr) {
+      currentPlan = JSON.parse(decodeURIComponent(planStr));
+      const priceNum = currentPlan.price.replace(/[^0-9.]/g, ''); 
+      payAmountTxt.innerText = currentPlan.price;
+      const upiString = `upi://pay?pa=${adminUpi}&pn=PremiumAccess&am=${priceNum}&cu=INR`;
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiString)}`;
+      payPage.style.display = "flex";
+    }
+
+    document.getElementById("closePayBtn").addEventListener("click", () => { payPage.style.display = "none"; });
+
+    reqBtn.addEventListener("click", () => {
+      const utr = utrInput.value.trim();
+      if (!/^\d{12}$/.test(utr)) { alert("Please enter a valid 12-digit numeric UTR."); return; }
+      const reqRef = db.ref("requests").push();
+      reqRef.set({
+        utr: utr,
+        planName: currentPlan.name,
+        price: currentPlan.price,
+        username: currentUserData ? currentUserData.username : "Guest", 
+        userId: currentUserData ? currentUserData.userId : "N/A",
+        timestamp: firebase.database.ServerValue.TIMESTAMP,
+        status: "pending"
+      });
+      const now = Date.now();
+      localStorage.setItem("lastPaymentTime", now);
+      payPage.style.display = "none";
+      verifyOverlay.style.display = "flex";
+      setTimeout(() => { 
+        verifyOverlay.style.display = "none"; 
+        startCountdown(now + (30 * 60 * 1000));
+        finalPopup.style.display = "block";
+        setTimeout(() => finalPopup.style.opacity = "1", 10);
+      }, 7000);
+    });
+
+    function startCountdown(endTime) {
+      if(countdownInterval) clearInterval(countdownInterval);
+      updateTimerUI(endTime);
+      countdownInterval = setInterval(() => {
+        const isFinished = updateTimerUI(endTime);
+        if(isFinished) {
+          clearInterval(countdownInterval);
+          finalPopup.style.opacity = "0";
+          setTimeout(() => finalPopup.style.display = "none", 300);
+          localStorage.removeItem("lastPaymentTime");
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI(endTime) {
+      const now = Date.now();
+      const left = endTime - now;
+      const totalDuration = 30 * 60 * 1000;
+      if(left <= 0) return true;
+      const m = Math.floor(left / 60000);
+      const s = Math.floor((left % 60000) / 1000);
+      timerText.innerText = `${m}:${s < 10 ? '0' : ''}${s} remaining`;
+      const pct = (left / totalDuration) * 100;
+      timerFill.style.width = pct + "%";
+      return false;
+    }
+
+    (function(){const c=document.getElementById('retroNeonBg'),x=c.getContext('2d');let w,h;function r(){w=c.width=window.innerWidth;h=c.height=window.innerHeight;}window.addEventListener('resize',r);r();function d(){const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#050510');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='rgba(139, 61, 255, 0.2)';x.lineWidth=1;x.beginPath();for(let i=0;i<w;i+=40){x.moveTo(i,0);x.lineTo(i,h);}for(let i=0;i<h;i+=40){x.moveTo(0,i);x.lineTo(w,i);}x.stroke();}function l(){d();requestAnimationFrame(l);}l();})();
+  </script>
+</body>
+</html>
